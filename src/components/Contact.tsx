@@ -2,50 +2,54 @@
 
 import React, { useRef, useState } from "react";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
-import { Card } from "./ui/Card";
-import { Button } from "./ui/Button";
 import { portfolioData } from "@/data/portfolio";
-import { Mail, MapPin, Send, CheckCircle2, ShieldCheck } from "lucide-react";
+import { Mail, MapPin, ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { GithubIcon, LinkedinIcon, InstagramIcon } from "@/components/ui/Icons";
-import { motion, useScroll, type MotionStyle } from "framer-motion";
-import assembly from "./ContactAssembly.module.css";
-
+import { motion } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
 
 export const Contact = () => {
   const { lang, t } = useLanguage();
   const { email, location, github, linkedin, instagram } = portfolioData[lang].personalInfo;
 
-  const contactCard = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: contactCard, offset: ["start 95%", "end 95%"] });
-
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
-  const [emailError, setEmailError] = useState("");
+  const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false);
   const [isSent, setIsSent] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
   const [formError, setFormError] = useState("");
   const captcha = useRef<HCaptcha>(null);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
   const submitting = useRef(false);
+
+  const isEmailValid = (val: string) => /^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(val.trim());
+
+  const handleMessageInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setFormData({ ...formData, message: e.target.value });
+    const el = e.target;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setHasAttemptedSubmit(true);
     if (submitting.current || new FormData(e.currentTarget).get("botcheck")) return;
+
     const name = formData.name.trim();
     const message = formData.message.trim();
+    const emailTrimmed = formData.email.trim();
     setFormError("");
-    if (!name || !message || name.length > 100 || message.length > 5000 || formData.email.trim().length > 254) {
-      setFormError(lang === "id" ? "Lengkapi nama dan pesan sesuai batas panjang kolom." : "Please complete your name and message within the field limits.");
+
+    if (!name || !message || name.length > 100 || message.length > 5000 || emailTrimmed.length > 254) {
+      setFormError(lang === "id" ? "Lengkapi nama, email, dan pesan sesuai batas kolom." : "Please complete all fields within the limits.");
       return;
     }
 
-    const emailTrimmed = formData.email.trim();
-    const isGmail = /^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(emailTrimmed);
-    if (!isGmail) {
-      setEmailError(lang === "id" ? "Alamat email harus menggunakan @gmail.com" : "Email must use @gmail.com domain");
+    if (!isEmailValid(emailTrimmed)) {
+      setFormError(lang === "id" ? "Alamat email harus menggunakan domain @gmail.com" : "Email must use @gmail.com domain");
       return;
     }
-    setEmailError("");
 
     if (!captchaToken) {
       setFormError(lang === "id" ? "Selesaikan verifikasi keamanan terlebih dahulu." : "Please complete the security check first.");
@@ -84,6 +88,8 @@ export const Contact = () => {
       if (response.ok && result.success === true) {
         setIsSent(true);
         setFormData({ name: "", email: "", message: "" });
+        if (messageRef.current) messageRef.current.style.height = "auto";
+        setHasAttemptedSubmit(false);
       } else {
         setFormError(lang === "id" ? "Pesan belum terkirim. Verifikasi ulang lalu coba lagi, atau hubungi melalui email." : "Your message was not sent. Verify again and retry, or contact me by email.");
       }
@@ -100,213 +106,223 @@ export const Contact = () => {
   };
 
   return (
-    <section id="contact" className="py-12 md:py-20 px-4 sm:px-6 md:px-12 xl:px-24 relative overflow-hidden bg-[var(--color-bg)]">
-      {/* Background Glow */}
+    <section id="contact" className="py-16 md:py-28 px-4 sm:px-6 md:px-12 xl:px-24 relative overflow-hidden bg-[var(--color-bg)]">
+      <div className="max-w-7xl mx-auto w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-stretch">
 
-      <div className="max-w-6xl mx-auto w-full">
-        {/* Title */}
-        <div className="flex flex-col gap-2 mb-8 md:mb-12 text-center items-center">
-          <span className="text-xs md:text-sm font-semibold tracking-wider text-text  font-mono uppercase">{t("contactTitle")}</span>
-          <h2 className="text-3xl md:text-4xl font-bold text-[var(--color-text)]">{t("contactSubtitle")}</h2>
-          <div className="w-12 h-1 bg-primary rounded-full mt-1" />
-        </div>
+          {/* Kolom Kiri: Pernyataan Ringkas di Kiri Atas & Info Kontak Minimal di Bawah */}
+          <div className="lg:col-span-5 flex flex-col justify-between gap-10">
+            <div className="space-y-3">
+              <h2 className="text-sm sm:text-base font-medium tracking-wide text-[var(--color-text)] uppercase leading-relaxed">
+                {lang === "id" ? (
+                  <>
+                    BERSAMA KITA WUJUDKAN.<br />
+                    CERITAKAN APA YANG SEDANG ANDA KERJAKAN.
+                  </>
+                ) : (
+                  <>
+                    WITH US IT HAPPENS.<br />
+                    TELL US WHAT YOU&apos;RE WORKING ON.
+                  </>
+                )}
+              </h2>
+            </div>
 
-        {/* Layout: Left Column Contact Card & Info, Right Column Interactive Form */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-
-          {/* Left Column */}
-          <motion.div ref={contactCard} style={{ "--assembly": scrollYProgress } as MotionStyle} className={`${assembly.assembly} lg:col-span-5 flex flex-col justify-between gap-6`}>
-            <Card animateEntrance={false} className="h-full flex flex-col justify-between gap-8">
-              <div className="space-y-4">
-                <h3 className="text-xl md:text-2xl font-bold text-[var(--color-text)]">{t("collaborate")}</h3>
-                <p className="text-[var(--color-text)] text-sm md:text-base leading-relaxed">
-                  {t("collaborateDesc")}
-                </p>
-              </div>
-
-              {/* Direct Info */}
-              <div className="grid grid-cols-1 gap-2.5 sm:gap-4">
+            {/* Info Kontak & Sosial Media Minimal */}
+            <div className="space-y-4 pt-6 border-t border-[var(--color-surface-soft)]">
+              <div className="flex flex-col gap-2.5 font-mono text-xs sm:text-sm">
                 <a
                   href={`mailto:${email}`}
-                  className={`${assembly.piece} ${assembly.email} flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl bg-[var(--color-bg)] hover:bg-bg border border-[var(--color-surface-soft)] hover:border-primary-hover text-[var(--color-text)] hover:text-text transition-all group min-h-[44px] min-w-0`}
+                  className="inline-flex items-center gap-2.5 min-h-[44px] text-[var(--color-text)] hover:text-[var(--color-primary-hover)] transition-colors w-fit"
                   id="link-mail-direct"
                 >
-                  <div className="p-2 sm:p-3 rounded-lg bg-surface-soft text-text shrink-0">
-                    <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-[10px] sm:text-xs text-[var(--color-text)] font-mono">Email</span>
-                    <span className="text-xs sm:text-base font-semibold font-mono whitespace-nowrap overflow-hidden text-ellipsis">{email}</span>
-                  </div>
+                  <Mail className="w-4 h-4 text-[var(--color-primary-hover)] shrink-0" />
+                  <span className="underline underline-offset-4">{email}</span>
                 </a>
 
-                <div className={`${assembly.piece} ${assembly.location} flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl bg-[var(--color-bg)] border border-[var(--color-surface-soft)] text-[var(--color-text)] min-h-[44px]`}>
-                  <div className="p-2 sm:p-3 rounded-lg bg-surface-soft text-text shrink-0">
-                    <MapPin data-tone="secondary" className="w-4 h-4 sm:w-5 sm:h-5" />
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-[10px] sm:text-xs text-[var(--color-text)] font-mono">{t("locationLabel")}</span>
-                    <span className="text-xs sm:text-base font-semibold font-mono">{location}</span>
-                  </div>
+                <div className="inline-flex items-center gap-2.5 text-[var(--color-text)]/80">
+                  <MapPin className="w-4 h-4 text-[var(--color-primary-hover)] shrink-0" />
+                  <span>{location}</span>
                 </div>
               </div>
 
-              {/* Social links row */}
-              <div className="flex items-center gap-3 sm:gap-4 pt-6 border-t border-[var(--color-surface-soft)]">
+              <div className="flex items-center gap-2.5 pt-1">
                 <a
                   href={github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${assembly.piece} ${assembly.github} p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-[var(--color-bg)] border border-[var(--color-surface-soft)] hover:border-primary-hover text-[var(--color-text)] hover:text-[var(--color-text)] transition-all`}
+                  className="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full border border-[var(--color-surface-soft)] hover:border-[var(--color-primary-hover)] hover:bg-[var(--color-surface-soft)] text-[var(--color-text)] transition-all"
                   title="GitHub Profile"
+                  aria-label="GitHub Profile"
                   id="link-github-contact"
                 >
-                  <GithubIcon className="w-5 h-5" />
+                  <GithubIcon className="w-4 h-4" />
                 </a>
                 <a
                   href={linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${assembly.piece} ${assembly.linkedin} p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-[var(--color-bg)] border border-[var(--color-surface-soft)] hover:border-primary-hover text-[var(--color-text)] hover:text-[var(--color-text)] transition-all`}
+                  className="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full border border-[var(--color-surface-soft)] hover:border-[var(--color-primary-hover)] hover:bg-[var(--color-surface-soft)] text-[var(--color-text)] transition-all"
                   title="LinkedIn Profile"
+                  aria-label="LinkedIn Profile"
                   id="link-linkedin-contact"
                 >
-                  <LinkedinIcon className="w-5 h-5" />
+                  <LinkedinIcon className="w-4 h-4" />
                 </a>
                 {instagram && (
                   <a
                     href={instagram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`${assembly.piece} ${assembly.instagram} p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-[var(--color-bg)] border border-[var(--color-surface-soft)] hover:border-primary-hover text-[var(--color-text)] hover:text-[var(--color-text)] transition-all`}
+                    className="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full border border-[var(--color-surface-soft)] hover:border-[var(--color-primary-hover)] hover:bg-[var(--color-surface-soft)] text-[var(--color-text)] transition-all"
                     title="Instagram Profile"
+                    aria-label="Instagram Profile"
                     id="link-instagram-contact"
                   >
-                    <InstagramIcon className="w-5 h-5" />
+                    <InstagramIcon className="w-4 h-4" />
                   </a>
                 )}
               </div>
-            </Card>
-          </motion.div>
+            </div>
+          </div>
 
-          {/* Right Column (Form) */}
+          {/* Kolom Kanan: Form Minimalis Garis Bawah */}
           <div className="lg:col-span-7">
-            <Card className="h-full">
-              {isSent ? (
-                /* Success Message */
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="h-full flex flex-col items-center justify-center text-center p-8 gap-4"
+            {isSent ? (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="py-8 flex flex-col items-start gap-5 text-left"
+              >
+                <div className="p-3 rounded-full bg-surface-soft text-[var(--color-primary-hover)]">
+                  <CheckCircle2 className="w-8 h-8" />
+                </div>
+                <h3 className="text-2xl font-bold uppercase tracking-tight text-[var(--color-text)]">
+                  {t("messageSent")}
+                </h3>
+                <p className="text-[var(--color-text)]/80 max-w-md font-sans">
+                  {t("messageSentDesc")}
+                </p>
+                <button
+                  type="button"
+                  id="btn-send-another"
+                  onClick={() => setIsSent(false)}
+                  className="mt-2 inline-flex items-center gap-2 px-6 py-3 min-h-[44px] rounded-full border border-[var(--color-text)] text-[var(--color-text)] hover:bg-[var(--color-text)] hover:text-[var(--color-bg)] transition-all font-mono text-xs font-semibold uppercase tracking-wider cursor-pointer"
                 >
-                  <div className="p-4 rounded-full bg-surface-soft text-text  animate-pulse">
-                    <CheckCircle2 className="w-12 h-12" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-[var(--color-text)]">{t("messageSent")}</h3>
-                  <p className="text-[var(--color-text)] max-w-sm">
-                    {t("messageSentDesc")}
-                  </p>
-                  <Button
-                    id="btn-send-another"
-                    variant="glow"
-                    onClick={() => setIsSent(false)}
-                    className="mt-4"
-                  >
-                    {t("sendAnother")}
-                  </Button>
-                </motion.div>
-              ) : (
-                /* Form */
-                <form onSubmit={handleSubmit} aria-busy={isSending} className="flex flex-col gap-4 sm:gap-5">
-                  <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} aria-hidden="true" autoComplete="off" />
-                  <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                    <div className="flex flex-col gap-1.5 sm:gap-2">
-                      <label htmlFor="input-name" className="text-xs font-mono text-[var(--color-text)] uppercase tracking-wider">{t("yourName")}</label>
-                      <input
-                        type="text"
-                        id="input-name"
-                        maxLength={100}
-                        required
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        placeholder={t("enterName")}
-                        className="px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl bg-[var(--color-bg)] border border-[var(--color-surface-soft)] text-[var(--color-text)] placeholder-text focus:border-primary-hover transition-all text-xs sm:text-base font-sans"
-                      />
-                    </div>
+                  <span>{t("sendAnother")}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </motion.div>
+            ) : (
+              <form onSubmit={handleSubmit} noValidate aria-busy={isSending} className="flex flex-col gap-9 md:gap-11">
+                <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} aria-hidden="true" autoComplete="off" />
 
-                    <div className="flex flex-col gap-1.5 sm:gap-2">
-                      <label htmlFor="input-email" className="text-xs font-mono text-[var(--color-text)] uppercase tracking-wider">{t("emailAddress")}</label>
-                      <input
-                        type="email"
-                        id="input-email"
-                        maxLength={254}
-                        required
-                        pattern="^[a-zA-Z0-9._%+-]+@gmail\.com$"
-                        title={lang === "id" ? "Alamat email harus menggunakan domain @gmail.com" : "Email must use @gmail.com domain"}
-                        value={formData.email}
-                        onChange={(e) => {
-                          setFormData({ ...formData, email: e.target.value });
-                          if (emailError) setEmailError("");
-                        }}
-                        placeholder="contoh@gmail.com"
-                        className="px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl bg-[var(--color-bg)] border border-[var(--color-surface-soft)] text-[var(--color-text)] placeholder-text focus:border-primary-hover transition-all text-xs sm:text-base font-sans"
-                      />
-                      {emailError && (
-                        <span className="text-[11px] sm:text-xs text-[var(--color-text)] font-mono font-medium">
-                          {emailError}
-                        </span>
-                      )}
-                    </div>
+                {/* Field 1: YOUR NAME */}
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="input-name" className="text-xs font-mono font-medium text-[var(--color-text)] uppercase tracking-wider">
+                    {lang === "id" ? "NAMA ANDA" : "YOUR NAME"}
+                  </label>
+                  <div className="border-b border-[var(--color-text)]/35 focus-within:border-[var(--color-text)] transition-colors">
+                    <input
+                      type="text"
+                      id="input-name"
+                      maxLength={100}
+                      required
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      className="w-full bg-transparent border-0 py-2.5 text-sm md:text-base text-[var(--color-text)] outline-none font-sans"
+                    />
                   </div>
+                  {hasAttemptedSubmit && !formData.name.trim() && (
+                    <span role="alert" className="text-xs text-red-500 font-mono flex items-center gap-1 mt-1">
+                      • {lang === "id" ? "Bidang ini wajib diisi" : "This field is required"}
+                    </span>
+                  )}
+                </div>
 
-                  <div className="flex flex-col gap-2">
-                    <label htmlFor="input-message" className="text-xs font-mono text-[var(--color-text)] uppercase tracking-wider">{t("messageLabel")}</label>
+                {/* Field 2: YOUR EMAIL */}
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="input-email" className="text-xs font-mono font-medium text-[var(--color-text)] uppercase tracking-wider">
+                    {lang === "id" ? "EMAIL ANDA" : "YOUR EMAIL"}
+                  </label>
+                  <div className="border-b border-[var(--color-text)]/35 focus-within:border-[var(--color-text)] transition-colors">
+                    <input
+                      type="email"
+                      id="input-email"
+                      maxLength={254}
+                      required
+                      pattern="^[a-zA-Z0-9._%+-]+@gmail\.com$"
+                      title={lang === "id" ? "Alamat email harus menggunakan domain @gmail.com" : "Email must use @gmail.com domain"}
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      className="w-full bg-transparent border-0 py-2.5 text-sm md:text-base text-[var(--color-text)] outline-none font-sans"
+                    />
+                  </div>
+                  {hasAttemptedSubmit && (
+                    !formData.email.trim() ? (
+                      <span role="alert" className="text-xs text-red-500 font-mono flex items-center gap-1 mt-1">
+                        • {lang === "id" ? "Bidang ini wajib diisi" : "This field is required"}
+                      </span>
+                    ) : !isEmailValid(formData.email) ? (
+                      <span role="alert" className="text-xs text-red-500 font-mono flex items-center gap-1 mt-1">
+                        • {lang === "id" ? "Email harus menggunakan @gmail.com" : "Email must use @gmail.com domain"}
+                      </span>
+                    ) : null
+                  )}
+                </div>
+
+                {/* Field 3: YOUR PROJECT IS ABOUT */}
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="input-message" className="text-xs font-mono font-medium text-[var(--color-text)] uppercase tracking-wider">
+                    {lang === "id" ? "PROYEK / PESAN ANDA" : "YOUR PROJECT IS ABOUT"}
+                  </label>
+                  <div className="border-b border-[var(--color-text)]/35 focus-within:border-[var(--color-text)] transition-colors">
                     <textarea
+                      ref={messageRef}
                       id="input-message"
                       maxLength={5000}
                       required
-                      rows={5}
+                      rows={1}
                       value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      placeholder={t("typeMessage")}
-                      className="px-4 py-3 rounded-xl bg-[var(--color-bg)] border border-[var(--color-surface-soft)] text-[var(--color-text)] placeholder-text   focus:border-primary-hover transition-all text-sm md:text-base font-sans resize-none"
+                      onChange={handleMessageInput}
+                      className="w-full bg-transparent border-0 py-2.5 text-sm md:text-base text-[var(--color-text)] outline-none font-sans resize-none overflow-hidden block"
                     />
                   </div>
+                  {hasAttemptedSubmit && !formData.message.trim() && (
+                    <span role="alert" className="text-xs text-red-500 font-mono flex items-center gap-1 mt-1">
+                      • {lang === "id" ? "Bidang ini wajib diisi" : "This field is required"}
+                    </span>
+                  )}
+                </div>
 
-                  <div className="p-3.5 sm:p-4 rounded-xl bg-[var(--color-bg)] border border-[var(--color-surface-soft)] space-y-3 transition-all">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <div className={`p-1.5 rounded-lg transition-colors ${captchaToken ? "bg-[var(--color-surface-soft)]" : "bg-[var(--color-surface-soft)]/60"}`}>
-                          <ShieldCheck className="w-4 h-4 text-[var(--color-primary-hover)]" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-semibold font-mono tracking-wide text-[var(--color-text)]">
-                            {lang === "id" ? "Verifikasi Keamanan" : "Security Check"}
-                          </p>
-                         
-                        </div>
-                      </div>
-
-                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono transition-all duration-300 ${
+                {/* Bottom Row: Security Bot Check (Kiri) sejajar dengan Tombol Pill Kirim (Kanan) */}
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pt-2">
+                  <div className="space-y-3 min-w-0">
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <ShieldCheck className="w-4 h-4 text-[var(--color-primary-hover)] shrink-0" />
+                      <span className="text-xs font-mono font-medium uppercase tracking-wider text-[var(--color-text)]">
+                        {lang === "id" ? "VERIFIKASI KEAMANAN" : "SECURITY CHECK"}
+                      </span>
+                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono transition-all ${
                         captchaToken
                           ? "bg-[var(--color-primary-hover)] text-white font-medium"
                           : "bg-[var(--color-surface-soft)] text-[var(--color-text)]"
                       }`}>
                         {captchaToken ? (
                           <>
-                            <CheckCircle2 className="w-3.5 h-3.5 text-white" />
+                            <CheckCircle2 className="w-3 h-3 text-white" />
                             <span>{lang === "id" ? "Terverifikasi" : "Verified"}</span>
                           </>
                         ) : (
                           <>
                             <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                            <span>{lang === "id" ? "Menunggu Verifikasi" : "Required"}</span>
+                            <span>{lang === "id" ? "Wajib" : "Required"}</span>
                           </>
                         )}
                       </span>
                     </div>
 
-                    <div className="flex justify-center sm:justify-start overflow-x-auto py-1">
+                    <div className="overflow-x-auto py-1">
                       <HCaptcha
                         ref={captcha}
                         sitekey="50b2fe65-b00b-4b9e-ad62-3ba471098be2"
@@ -321,31 +337,31 @@ export const Contact = () => {
                         }}
                       />
                     </div>
-                    {formError && <p role="alert" className="text-xs text-red-500 font-mono">{formError}</p>}
                   </div>
 
-                  <Button
+                  <button
                     id="btn-submit-contact"
                     type="submit"
-                    variant="primary"
                     disabled={isSending}
-                    className="w-full mt-2"
+                    className="self-end shrink-0 inline-flex items-center justify-center gap-2.5 px-7 py-3 min-h-[44px] rounded-full bg-[var(--color-text)] text-[var(--color-bg)] hover:bg-[var(--color-primary-hover)] active:scale-95 disabled:opacity-50 transition-all cursor-pointer font-mono text-xs sm:text-sm font-bold uppercase tracking-wider shadow-sm group"
                   >
-                    {isSending ? (
-                      <>
-                        <div className="w-5 h-5 border-2 border-primary-hover border-t-transparent rounded-full animate-spin" />
-                        <span>{t("sending")}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-4 h-4" />
-                        <span>{t("sendMessage")}</span>
-                      </>
-                    )}
-                  </Button>
-                </form>
-              )}
-            </Card>
+                    <span>
+                      {isSending
+                        ? (lang === "id" ? "MENGIRIM..." : "SENDING...")
+                        : (lang === "id" ? "KIRIM" : "SEND")}
+                    </span>
+                    <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
+                  </button>
+                </div>
+
+                {formError && (
+                  <p role="alert" className="text-xs text-red-500 font-mono">
+                    {formError}
+                  </p>
+                )}
+
+              </form>
+            )}
           </div>
 
         </div>
