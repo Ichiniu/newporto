@@ -125,10 +125,10 @@ export const portfolioData: Record<"id" | "en", PortfolioData> = {
       {
         id: "wbot",
         title: "Personal WhatsApp Assistant",
-        description: "Asisten pribadi berbasis AI yang terintegrasi langsung dengan WhatsApp menggunakan library Baileys. Didukung pemrosesan bahasa alami (Llama 3.3 via Groq API), memori jangka panjang berbasis PostgreSQL, sistem pengingat otomatis (reminder) berbasis waktu alami & Cron, daily planner, serta dashboard web real-time untuk memantau status server dan database.",
-        techStack: ["Node.js", "PostgreSQL", "Groq API (Llama 3.3)", "Baileys WhatsApp", "Express.js", "Tailwind CSS"],
-        image: "/assets/projects/project/chatbot.png",
-        images: ["/assets/projects/project/chatbot.png"],
+        description: "Asisten pribadi berbasis AI yang diorkestrasi menggunakan workflow n8n dan terintegrasi dengan WhatsApp melalui Webhook. Didukung AI Agent dengan memori percakapan jangka panjang berbasis PostgreSQL, pencatatan dan rekap keuangan otomatis, sistem pengingat (reminder), serta notifikasi otomatis.",
+        techStack: ["n8n", "AI Agent", "PostgreSQL", "Webhook", "WhatsApp API"],
+        image: "/assets/projects/project/chatbot-n8n.png",
+        images: ["/assets/projects/project/chatbot-n8n.png", "/assets/projects/project/chatbot.png"],
         githubLink: "https://github.com/Ichiniu/wbot",
         liveLink: "https://wa.me/6285111045721"
       },
@@ -159,6 +159,24 @@ export const portfolioData: Record<"id" | "en", PortfolioData> = {
         image: "/assets/projects/userguide-1.jpg",
         images: ["/assets/projects/userguide-1.jpg", "/assets/projects/userguide-2.jpg"],
         githubLink: "https://github.com/Ichiniu"
+      },
+      {
+        id: "pptks-aqnesia",
+        title: "Aqnesia Recruitment - Company Profile",
+        description: "Website company profile resmi untuk layanan rekrutmen dan solusi talenta profesional PT Aqnesia Multi Usaha (pptks.aqnesia.com) yang dibangun menggunakan Next.js. Menampilkan informasi layanan, sektor industri, alur proses rekrutmen, FAQ, serta alur terpisah untuk perusahaan pencari kandidat dan calon tenaga kerja.",
+        techStack: ["Next.js", "TypeScript", "Tailwind CSS"],
+        image: "/assets/projects/project/aqnesia-pptks.jpg",
+        images: ["/assets/projects/project/aqnesia-pptks.jpg"],
+        liveLink: "https://pptks.aqnesia.com"
+      },
+      {
+        id: "p3mi-aqnesia",
+        title: "PT. Aqnesia Multi Usaha - P3MI Company Profile",
+        description: "Website company profile resmi untuk layanan penempatan pekerja migran Indonesia berizin resmi (P3MI) ke Taiwan pada PT. Aqnesia Multi Usaha (p3mi.aqnesia.com). Dibangun menggunakan Next.js dengan dukungan dwibahasa (English & 繁體中文), profil perusahaan, serta informasi keberangkatan.",
+        techStack: ["Next.js", "TypeScript", "Tailwind CSS"],
+        image: "/assets/projects/project/aqnesia-p3mi.png",
+        images: ["/assets/projects/project/aqnesia-p3mi.png"],
+        liveLink: "https://p3mi.aqnesia.com/en"
       }
     ],
     timeline: [
@@ -169,12 +187,12 @@ export const portfolioData: Record<"id" | "en", PortfolioData> = {
         company: "PT Aqnesia Multi Usaha",
         descriptions: [
           "Memantau dan memastikan kelancaran workflow otomasi yang berjalan di n8n.",
-          "Melakukan pemeliharaan website berbasis WordPress.",
-          "Mengonfigurasi email forwarding menggunakan Cloudflare Email Routing.",
+          "Pemeliharaan beberapa website diantaranya dengan WordPress dan easypanel dengan stack Go + Next.Js",
+          "Konfigurasi email forwarding menggunakan Cloudflare Email Routing.",
           "Membuat dan mengelola akun email staf melalui cPanel.",
           "Memantau log server menggunakan Easypanel untuk menelusuri dan menangani kendala.",
-          "Merancang, membangun, dan mengembangkan website internal yang disesuaikan dengan kebutuhan operasional dan kondisi organisasi.",
-          "Mengelola domain, Subdomain, production, dan infrastruktur server untuk menjamin ketersediaan, keamanan, dan performa layanan."
+          "Merancang, membangun, dan mengembangkan website internal yang disesuaikan dengan kebutuhan dan kondisi operasional",
+          "Mengelola domain, Subdomain, production, dan infrastruktur server"
         ],
         tags: ["n8n", "Next.js", "Go", "WordPress", "Cloudflare", "cPanel", "","Easypanel"]
       },
@@ -319,10 +337,10 @@ export const portfolioData: Record<"id" | "en", PortfolioData> = {
       {
         id: "wbot",
         title: "Personal WhatsApp Assistant",
-        description: "An AI-powered personal assistant integrated directly with WhatsApp using the Baileys library. Powered by natural language processing (Llama 3.3 via Groq API), long-term memory with PostgreSQL, automated reminders utilizing natural language & Cron, a daily planner, and a real-time web dashboard for monitoring server and database status.",
-        techStack: ["Node.js", "PostgreSQL", "Groq API (Llama 3.3)", "Baileys WhatsApp", "Express.js", "Tailwind CSS"],
-        image: "/assets/projects/project/chatbot.png",
-        images: ["/assets/projects/project/chatbot.png"],
+        description: "An AI-powered personal assistant orchestrated with n8n workflows and integrated with WhatsApp via Webhook. Powered by an AI Agent with persistent PostgreSQL chat memory, automated financial tracking and summaries, reminder scheduling, and owner notifications.",
+        techStack: ["n8n", "AI Agent", "PostgreSQL", "Webhook", "WhatsApp API"],
+        image: "/assets/projects/project/chatbot-n8n.png",
+        images: ["/assets/projects/project/chatbot-n8n.png", "/assets/projects/project/chatbot.png"],
         githubLink: "https://github.com/Ichiniu/wbot",
         liveLink: "https://wa.me/6285111045721"
       },
@@ -353,6 +371,24 @@ export const portfolioData: Record<"id" | "en", PortfolioData> = {
         image: "/assets/projects/userguide-1.jpg",
         images: ["/assets/projects/userguide-1.jpg", "/assets/projects/userguide-2.jpg"],
         githubLink: "https://github.com/Ichiniu"
+      },
+      {
+        id: "pptks-aqnesia",
+        title: "Aqnesia Recruitment - Company Profile",
+        description: "Official company profile website for PT Aqnesia Multi Usaha's professional recruitment and talent solutions (pptks.aqnesia.com), built with Next.js. Features service overviews, industry sectors, recruitment process workflow, FAQs, and dedicated pathways for employers and candidates.",
+        techStack: ["Next.js", "TypeScript", "Tailwind CSS"],
+        image: "/assets/projects/project/aqnesia-pptks.jpg",
+        images: ["/assets/projects/project/aqnesia-pptks.jpg"],
+        liveLink: "https://pptks.aqnesia.com"
+      },
+      {
+        id: "p3mi-aqnesia",
+        title: "PT. Aqnesia Multi Usaha - P3MI Company Profile",
+        description: "Official company profile website for PT. Aqnesia Multi Usaha, a licensed Indonesian migrant worker placement company (P3MI) for Taiwan (p3mi.aqnesia.com). Built with Next.js featuring bilingual support (English & 繁體中文), company overview, and departures information.",
+        techStack: ["Next.js", "TypeScript", "Tailwind CSS"],
+        image: "/assets/projects/project/aqnesia-p3mi.png",
+        images: ["/assets/projects/project/aqnesia-p3mi.png"],
+        liveLink: "https://p3mi.aqnesia.com/en"
       }
     ],
     timeline: [
@@ -363,12 +399,12 @@ export const portfolioData: Record<"id" | "en", PortfolioData> = {
         company: "PT Aqnesia Multi Usaha",
         descriptions: [
           "Monitored and ensured smooth execution of automation workflows running in n8n.",
-          "Maintained and managed WordPress-based websites.",
+          "Maintained multiple websites including WordPress and Easypanel with a Go + Next.js stack.",
           "Configured email forwarding using Cloudflare Email Routing.",
           "Created and managed staff email accounts through cPanel.",
           "Monitored server logs using Easypanel to troubleshoot and resolve issues.",
-          "Designed, built, and developed internal websites tailored to operational needs and organizational requirements.",
-          "Managed domains, hosting, and server infrastructure to ensure service availability, security, and performance."
+          "Designed, built, and developed internal websites tailored to operational needs and conditions.",
+          "Managed domains, subdomains, production, and server infrastructure."
         ],
         tags: ["n8n", "WordPress", "Cloudflare", "cPanel", "Easypanel"]
       },

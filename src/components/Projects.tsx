@@ -28,6 +28,14 @@ const projectHeadlines: Record<string, { id: { before: string; after: string }; 
   "userguide-fingerspot": {
     id: { before: "Menjembatani panduan pengguna global dengan", after: "dokumentasi multibahasa berbasis AI." },
     en: { before: "Empowering users worldwide with", after: "automated AI multilingual guides." }
+  },
+  "pptks-aqnesia": {
+    id: { before: "Menghubungkan perusahaan dengan talenta terbaik melalui", after: "profil layanan rekrutmen profesional." },
+    en: { before: "Connecting employers with top talent via", after: "a modern recruitment company profile." }
+  },
+  "p3mi-aqnesia": {
+    id: { before: "Membuka peluang karir global berizin resmi lewat", after: "portal P3MI dwibahasa yang modern." },
+    en: { before: "Bridging global career opportunities through", after: "a bilingual licensed P3MI portal." }
   }
 };
 
